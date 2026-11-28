@@ -1,0 +1,19 @@
+#lang-nei
+#colorUtils
+
+# ColorUtils
+## ARGB
+color.resource.nei.buttonIconNormal=FF8B8B8B
+color.resource.nei.buttonIconHover=FFEFC62F
+color.resource.nei.buttonIconActive=FF6A6A6A
+color.resource.nei.buttonIconDisabled=FF494949
+
+color.resource.nei.buttonIconFavoriteNormal=FF7AC25F
+color.resource.nei.buttonIconFavoriteHover=FF4E8F46
+color.resource.nei.buttonIconFavoriteActive=FF6A6A6A
+color.resource.nei.buttonIconFavoriteDisabled=FF494949
+
+color.resource.nei.buttonIconOverlayErrorNormal=FFB13E53
+color.resource.nei.buttonIconOverlayErrorHover=FF68353F
+color.resource.nei.buttonIconOverlayErrorActive=FF6A6A6A
+color.resource.nei.buttonIconOverlayErrorDisabled=FF494949

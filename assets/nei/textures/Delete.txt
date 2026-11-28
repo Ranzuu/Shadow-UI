@@ -1,0 +1,3 @@
+#delete
+slot.png
+catalyst_tab.png
