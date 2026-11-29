@@ -1,0 +1,288 @@
+name: Build and Release Future Resource Pack (Beta)
+
+on:
+  push:
+    tags:
+      - 'v2.10.X/v*' # Must match GAME_VERSION
+
+permissions:
+  contents: write
+
+env:
+  GAME_VERSION: "2.10.X" # Version
+  # Angelica 2.2.30 (Modrinth stores dependencies per version, not per project)
+  MODRINTH_DEPENDENCIES: |-
+    [{
+      "project_id": "XN5jnYB4",
+      "version_id": "Zgbvc7IT",
+      "dependency_type": "required"
+    }]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      WORKFLOW_ENABLED: true # Toggle
+      UPLOAD_BETA: false # Toggle - also publish to Modrinth & CurseForge as beta
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+      upload_beta: ${{ steps.check.outputs.upload_beta }}
+    steps:
+      - id: check
+        run: |
+          echo "enabled=${{ env.WORKFLOW_ENABLED }}" >> "$GITHUB_OUTPUT"
+          echo "upload_beta=${{ env.UPLOAD_BETA }}" >> "$GITHUB_OUTPUT"
+          if [ "${{ env.WORKFLOW_ENABLED }}" != "true" ]; then
+            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in push-beta-release.yaml). Set it to true to re-enable."
+            exit 1
+          fi
+
+          TAG="${GITHUB_REF#refs/tags/}"
+          if [[ "$TAG" != v$GAME_VERSION/* ]]; then
+            echo "::error::Tag '$TAG' is not a v$GAME_VERSION release tag."
+            exit 1
+          fi
+
+  build_and_release:
+    needs: gate
+    if: ${{ needs.gate.outputs.enabled == 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      PACK_VERSION: ${{ steps.vars.outputs.PACK_VERSION }}
+      MAIN_ZIP: ${{ steps.build.outputs.MAIN_ZIP }}
+      MODERNITY_ZIP: ${{ steps.build.outputs.MODERNITY_ZIP }}
+
+    steps:
+      - name: Extract tag name
+        id: vars
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          PACK_VERSION="${TAG#v$GAME_VERSION/}"
+          PACK_VERSION_NUM="${PACK_VERSION#v}"
+
+          echo "TAG=$TAG" >> $GITHUB_OUTPUT
+          echo "PACK_VERSION=$PACK_VERSION" >> $GITHUB_OUTPUT
+          echo "PACK_VERSION_NUM=$PACK_VERSION_NUM" >> $GITHUB_OUTPUT
+
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Checkout modernity branch
+        uses: actions/checkout@v4
+        with:
+          ref: modernity
+          path: modernity
+
+      - name: Checkout main-future branch
+        uses: actions/checkout@v4
+        with:
+          ref: main-future
+          path: main-future
+
+      - name: Checkout modernity-future branch
+        uses: actions/checkout@v4
+        with:
+          ref: modernity-future
+          path: modernity-future
+
+      - name: Read release notes (main-future)
+        id: notes
+        shell: bash
+        run: |
+          cd main-future
+
+          if [ -f release_notes.md ]; then
+            sed -i 's/\r$//' release_notes.md
+          fi
+
+          delim="RELEASE_NOTES_$(date +%s%N)"
+
+          {
+            echo "text<<$delim"
+            if [ -f release_notes.md ]; then
+              cat release_notes.md
+              echo ""
+            else
+              echo "- (no release notes provided)"
+            fi
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y jq zip
+
+      # current pack - Delete.txt entries + future files
+      - name: Build future packs
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.vars.outputs.PACK_VERSION }}"
+
+          build_pack() {
+            local CURRENT="$1" FUTURE="$2" DESC="$3" ZIP_NAME="$4"
+            local OUT="build-$FUTURE"
+
+            rm -rf "$OUT" && mkdir "$OUT"
+            cp -r "$CURRENT/assets" "$CURRENT/LICENSE" "$CURRENT/README.md" "$OUT/"
+
+            while IFS= read -r line || [ -n "$line" ]; do
+              line="$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+              [[ -z "$line" || "$line" == \#* ]] && continue
+              if [ -e "$OUT/$line" ]; then
+                rm -rf "$OUT/$line"
+              else
+                echo "::warning::Delete.txt line not found in $CURRENT: $line"
+              fi
+            done < main-future/Delete.txt
+
+            cp -r "$FUTURE/assets/." "$OUT/assets/"
+            cp "$FUTURE/pack.png" "$OUT/"
+            jq --arg desc "$DESC" '.pack.description = $desc' "$FUTURE/pack.mcmeta" > "$OUT/pack.mcmeta"
+
+            (cd "$OUT" && zip -qr "../$ZIP_NAME" assets pack.mcmeta pack.png README.md LICENSE)
+            echo "Built $ZIP_NAME"
+          }
+
+          MAIN_ZIP="Shadow.UI.$VERSION.zip"
+          MODERNITY_ZIP="Shadow.UI.$VERSION-Modernity.version.zip"
+
+          build_pack main main-future \
+            "§8GTNH v$GAME_VERSION §f/ §3Pack $VERSION §aby Ranzu" "$MAIN_ZIP"
+          build_pack modernity modernity-future \
+            "§8GTNH v$GAME_VERSION §f/ §3Pack $VERSION §f- §2Modernity version §aby Ranzu" "$MODERNITY_ZIP"
+
+          echo "MAIN_ZIP=$MAIN_ZIP" >> "$GITHUB_OUTPUT"
+          echo "MODERNITY_ZIP=$MODERNITY_ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Generate gtnh-pack-update.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > gtnh-pack-update.json <<JSON
+          {
+            "schema": 1,
+            "pack_game_version": "$GAME_VERSION",
+            "pack_version": "${{ steps.vars.outputs.PACK_VERSION_NUM }}"
+          }
+          JSON
+
+          echo "Generated gtnh-pack-update.json:"
+          cat gtnh-pack-update.json
+
+      - name: Upload Beta Release with both ZIPs
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.vars.outputs.TAG }}
+          name: Shadow.UI.${{ steps.vars.outputs.PACK_VERSION }}
+          prerelease: true
+          body: |
+            ### Version Info
+            - GTNH ${{ env.GAME_VERSION }}
+            - Pack version ${{ steps.vars.outputs.PACK_VERSION }} (Beta)
+
+            ### Changes
+            ${{ steps.notes.outputs.text }}
+          files: |
+            ${{ steps.build.outputs.MAIN_ZIP }}
+            ${{ steps.build.outputs.MODERNITY_ZIP }}
+            gtnh-pack-update.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep ZIPs for the beta upload job
+        if: ${{ needs.gate.outputs.upload_beta == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: future-zips
+          path: Shadow.UI.*.zip
+
+  publish_beta:
+    needs: [gate, build_and_release]
+    if: ${{ needs.gate.outputs.upload_beta == 'true' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download ZIPs
+        uses: actions/download-artifact@v4
+        with:
+          name: future-zips
+
+      - name: Read release notes from GitHub Release
+        id: notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BODY="$(gh release view "${GITHUB_REF#refs/tags/}" --repo "${{ github.repository }}" --json body --jq .body)"
+
+          delim="REL_BODY_$(date +%s%N)"
+          {
+            echo "body<<$delim"
+            echo "$BODY"
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+
+      # Modrinth (2 versions)
+      - name: Upload to Modrinth (Main)
+        uses: cloudnode-pro/modrinth-publish@v2
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project: OFx9JGCC
+          name: Shadow UI ${{ needs.build_and_release.outputs.PACK_VERSION }} Beta
+          version: ${{ needs.build_and_release.outputs.PACK_VERSION }}-beta
+          channel: beta
+          changelog: ${{ steps.notes.outputs.body }}
+          loaders: |-
+            minecraft
+          game-versions: |-
+            1.7.10
+          dependencies: ${{ env.MODRINTH_DEPENDENCIES }}
+          files: ${{ needs.build_and_release.outputs.MAIN_ZIP }}
+
+      - name: Upload to Modrinth (Modernity)
+        uses: cloudnode-pro/modrinth-publish@v2
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project: OFx9JGCC
+          name: Shadow UI ${{ needs.build_and_release.outputs.PACK_VERSION }} Modernity Version Beta
+          version: ${{ needs.build_and_release.outputs.PACK_VERSION }}-M-beta
+          channel: beta
+          changelog: ${{ steps.notes.outputs.body }}
+          loaders: |-
+            minecraft
+          game-versions: |-
+            1.7.10
+          dependencies: ${{ env.MODRINTH_DEPENDENCIES }}
+          files: ${{ needs.build_and_release.outputs.MODERNITY_ZIP }}
+
+      # CurseForge (2 files)
+      - name: Upload to CurseForge (Main)
+        uses: itsmeow/curseforge-upload@v3
+        with:
+          token: ${{ secrets.CURSEFORGE_TOKEN }}
+          project_id: "1351373"
+          game_endpoint: "minecraft"
+          file_path: ${{ needs.build_and_release.outputs.MAIN_ZIP }}
+          display_name: Shadow UI ${{ needs.build_and_release.outputs.PACK_VERSION }} Beta
+          changelog: ${{ steps.notes.outputs.body }}
+          changelog_type: "markdown"
+          release_type: "beta"
+          game_versions: "Minecraft 1.7:1.7.10"
+
+      - name: Upload to CurseForge (Modernity)
+        uses: itsmeow/curseforge-upload@v3
+        with:
+          token: ${{ secrets.CURSEFORGE_TOKEN }}
+          project_id: "1351373"
+          game_endpoint: "minecraft"
+          file_path: ${{ needs.build_and_release.outputs.MODERNITY_ZIP }}
+          display_name: Shadow UI ${{ needs.build_and_release.outputs.PACK_VERSION }} Modernity Version Beta
+          changelog: ${{ steps.notes.outputs.body }}
+          changelog_type: "markdown"
+          release_type: "beta"
+          game_versions: "Minecraft 1.7:1.7.10"

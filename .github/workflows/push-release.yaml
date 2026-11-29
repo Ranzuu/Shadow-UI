@@ -3,7 +3,7 @@ name: Build and Release Resource Pack
 on:
   push:
     tags:
-      - 'v*/v*'
+      - 'v2.9.X/v*' # Must match GAME_VERSION
 
 permissions:
   contents: write
@@ -23,7 +23,13 @@ jobs:
         run: |
           echo "enabled=${{ env.WORKFLOW_ENABLED }}" >> "$GITHUB_OUTPUT"
           if [ "${{ env.WORKFLOW_ENABLED }}" != "true" ]; then
-            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in release.yaml). Set it to true to re-enable."
+            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in push-release.yaml). Set it to true to re-enable."
+            exit 1
+          fi
+
+          TAG="${GITHUB_REF#refs/tags/}"
+          if [[ "$TAG" != v$GAME_VERSION/* ]]; then
+            echo "::error::Tag '$TAG' is not a v$GAME_VERSION release tag."
             exit 1
           fi
 
