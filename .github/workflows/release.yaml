@@ -118,7 +118,7 @@ jobs:
           DESC="§8GTNH v$GAME_VERSION §f/ §3Pack ${{ steps.vars.outputs.PACK_VERSION }} §aby Ranzu"
           jq --arg desc "$DESC" '.pack.description = $desc' "$PACK_META" > temp.mcmeta && mv temp.mcmeta "$PACK_META"
           ZIP_NAME="Shadow UI ${{ steps.vars.outputs.PACK_VERSION }}.zip"
-          zip -r "$ZIP_NAME" assets pack.mcmeta pack.png README.md
+          zip -r "$ZIP_NAME" assets pack.mcmeta pack.png README.md LICENSE
           echo "$ZIP_NAME" > ../main_zip_name.txt
         shell: bash
 
@@ -129,7 +129,7 @@ jobs:
           DESC="§8GTNH v$GAME_VERSION §f/ §3Pack ${{ steps.vars.outputs.PACK_VERSION }} §f- §2Modernity version §aby Ranzu"
           jq --arg desc "$DESC" '.pack.description = $desc' "$PACK_META" > temp.mcmeta && mv temp.mcmeta "$PACK_META"
           ZIP_NAME="Shadow UI ${{ steps.vars.outputs.PACK_VERSION }}-Modernity version.zip"
-          zip -r "$ZIP_NAME" assets pack.mcmeta pack.png README.md
+          zip -r "$ZIP_NAME" assets pack.mcmeta pack.png README.md LICENSE
           echo "$ZIP_NAME" > ../modernity_zip_name.txt
         shell: bash
 
