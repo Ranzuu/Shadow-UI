@@ -1,7 +1,16 @@
 #lang-nei
 #colorUtils
+#sub-text
 
 # ColorUtils
+## RGB
+color.resource.nei.textGray=BFBFBF
+color.resource.nei.textLightGray=999999
+color.resource.nei.recipeTitle=BFBFBF
+color.resource.nei.recipeTitleHover=EFC62F
+color.resource.nei.subsetWidget=BFBFBF
+color.resource.nei.recipeBadge=EFC62F
+
 ## ARGB
 color.resource.nei.buttonIconNormal=FF8B8B8B
 color.resource.nei.buttonIconHover=FFEFC62F
@@ -17,3 +26,6 @@ color.resource.nei.buttonIconOverlayErrorNormal=FFB13E53
 color.resource.nei.buttonIconOverlayErrorHover=FF68353F
 color.resource.nei.buttonIconOverlayErrorActive=FF6A6A6A
 color.resource.nei.buttonIconOverlayErrorDisabled=FF494949
+
+# Strings
+nei.recipe.page=&#999999Page %s/%s
