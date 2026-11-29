@@ -1,0 +1,14 @@
+{
+  "current": {
+    "game_version": "2.9.X",
+    "start_pack_version": "5.0",
+    "release_enabled": true,
+    "upload_to_modrinth_curseforge": true
+  },
+  "future": {
+    "game_version": "2.10.X",
+    "start_pack_version": "6.0",
+    "release_enabled": true,
+    "upload_to_modrinth_curseforge": false
+  }
+}

@@ -3,13 +3,12 @@ name: Build and Release Future Resource Pack (Beta)
 on:
   push:
     tags:
-      - 'v2.10.X/v*' # Must match GAME_VERSION
+      - 'v*/v*'
 
 permissions:
   contents: write
 
 env:
-  GAME_VERSION: "2.10.X" # Version
   # Angelica 2.2.30 (Modrinth stores dependencies per version, not per project)
   MODRINTH_DEPENDENCIES: |-
     [{
@@ -21,32 +20,43 @@ env:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    env:
-      WORKFLOW_ENABLED: true # Toggle
-      UPLOAD_BETA: false # Toggle - also publish to Modrinth & CurseForge as beta
     outputs:
-      enabled: ${{ steps.check.outputs.enabled }}
-      upload_beta: ${{ steps.check.outputs.upload_beta }}
+      game_version: ${{ steps.config.outputs.game_version }}
+      matches: ${{ steps.config.outputs.matches }}
+      upload_beta: ${{ steps.config.outputs.upload_beta }}
     steps:
-      - id: check
-        run: |
-          echo "enabled=${{ env.WORKFLOW_ENABLED }}" >> "$GITHUB_OUTPUT"
-          echo "upload_beta=${{ env.UPLOAD_BETA }}" >> "$GITHUB_OUTPUT"
-          if [ "${{ env.WORKFLOW_ENABLED }}" != "true" ]; then
-            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in push-beta-release.yaml). Set it to true to re-enable."
-            exit 1
-          fi
+      - name: Checkout config.json
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/config.json
+          sparse-checkout-cone-mode: false
 
+      # Settings come from scripts/config.json ("future"); other tags (e.g. normal releases) are skipped
+      - id: config
+        run: |
+          CONFIG=scripts/config.json
+          GAME_VERSION="$(jq -r '.future.game_version' $CONFIG)"
           TAG="${GITHUB_REF#refs/tags/}"
+          echo "game_version=$GAME_VERSION" >> "$GITHUB_OUTPUT"
+          echo "upload_beta=$(jq -r '.future.upload_to_modrinth_curseforge' $CONFIG)" >> "$GITHUB_OUTPUT"
+
           if [[ "$TAG" != v$GAME_VERSION/* ]]; then
-            echo "::error::Tag '$TAG' is not a v$GAME_VERSION release tag."
+            echo "matches=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag '$TAG' is not a v$GAME_VERSION future release, skipping."
+            exit 0
+          fi
+          if [ "$(jq -r '.future.release_enabled' $CONFIG)" != "true" ]; then
+            echo "::error::Future releases are disabled (future.release_enabled is false in scripts/config.json)."
             exit 1
           fi
+          echo "matches=true" >> "$GITHUB_OUTPUT"
 
   build_and_release:
     needs: gate
-    if: ${{ needs.gate.outputs.enabled == 'true' }}
+    if: ${{ needs.gate.outputs.matches == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      GAME_VERSION: ${{ needs.gate.outputs.game_version }}
     outputs:
       PACK_VERSION: ${{ steps.vars.outputs.PACK_VERSION }}
       MAIN_ZIP: ${{ steps.build.outputs.MAIN_ZIP }}
@@ -88,22 +98,22 @@ jobs:
           ref: modernity-future
           path: modernity-future
 
-      - name: Read release notes (main-future)
+      - name: Read release notes (main)
         id: notes
         shell: bash
         run: |
-          cd main-future
+          cd main/scripts
 
-          if [ -f release_notes.md ]; then
-            sed -i 's/\r$//' release_notes.md
+          if [ -f release_notes_future.md ]; then
+            sed -i 's/\r$//' release_notes_future.md
           fi
 
           delim="RELEASE_NOTES_$(date +%s%N)"
 
           {
             echo "text<<$delim"
-            if [ -f release_notes.md ]; then
-              cat release_notes.md
+            if [ -f release_notes_future.md ]; then
+              cat release_notes_future.md
               echo ""
             else
               echo "- (no release notes provided)"
@@ -173,7 +183,7 @@ jobs:
           echo "Generated gtnh-pack-update.json:"
           cat gtnh-pack-update.json
 
-      - name: Upload Beta Release with both ZIPs
+      - name: Upload Future Release (pre-release) with both ZIPs
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ steps.vars.outputs.TAG }}

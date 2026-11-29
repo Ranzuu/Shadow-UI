@@ -9,7 +9,6 @@ permissions:
   contents: read
 
 env:
-  GAME_VERSION: "2.9.X" # Version
   # Angelica 2.2.30 (Modrinth stores dependencies per version, not per project)
   MODRINTH_DEPENDENCIES: |-
     [{
@@ -21,23 +20,42 @@ env:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    env:
-      WORKFLOW_ENABLED: true # Toggle
     outputs:
-      enabled: ${{ steps.check.outputs.enabled }}
+      game_version: ${{ steps.config.outputs.game_version }}
+      matches: ${{ steps.config.outputs.matches }}
     steps:
-      - id: check
+      - name: Checkout config.json
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/config.json
+          sparse-checkout-cone-mode: false
+
+      # Settings come from scripts/config.json ("current"); tags of other versions (e.g. future) are skipped
+      - id: config
         run: |
-          echo "enabled=${{ env.WORKFLOW_ENABLED }}" >> "$GITHUB_OUTPUT"
-          if [ "${{ env.WORKFLOW_ENABLED }}" != "true" ]; then
-            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in publish.yaml). Set it to true to re-enable."
-            exit 1
+          CONFIG=scripts/config.json
+          GAME_VERSION="$(jq -r '.current.game_version' $CONFIG)"
+          CANDIDATE="${{ github.event.workflow_run.head_branch }}"
+          echo "game_version=$GAME_VERSION" >> "$GITHUB_OUTPUT"
+
+          if [[ "$CANDIDATE" == v*/v* && "$CANDIDATE" != v$GAME_VERSION/* ]]; then
+            echo "matches=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::'$CANDIDATE' is not a v$GAME_VERSION release, skipping."
+            exit 0
           fi
+          if [ "$(jq -r '.current.upload_to_modrinth_curseforge' $CONFIG)" != "true" ]; then
+            echo "matches=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Upload is off (current.upload_to_modrinth_curseforge is false in scripts/config.json), skipping."
+            exit 0
+          fi
+          echo "matches=true" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: gate
-    if: ${{ needs.gate.outputs.enabled == 'true' && github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ needs.gate.outputs.matches == 'true' && github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    env:
+      GAME_VERSION: ${{ needs.gate.outputs.game_version }}
 
     steps:
       - name: Debug workflow_run context

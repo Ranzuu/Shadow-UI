@@ -3,40 +3,49 @@ name: Build and Release Resource Pack
 on:
   push:
     tags:
-      - 'v2.9.X/v*' # Must match GAME_VERSION
+      - 'v*/v*'
 
 permissions:
   contents: write
 
-env:
-  GAME_VERSION: "2.9.X" # Version
-
 jobs:
   gate:
     runs-on: ubuntu-latest
-    env:
-      WORKFLOW_ENABLED: true # Toggle
     outputs:
-      enabled: ${{ steps.check.outputs.enabled }}
+      game_version: ${{ steps.config.outputs.game_version }}
+      matches: ${{ steps.config.outputs.matches }}
     steps:
-      - id: check
-        run: |
-          echo "enabled=${{ env.WORKFLOW_ENABLED }}" >> "$GITHUB_OUTPUT"
-          if [ "${{ env.WORKFLOW_ENABLED }}" != "true" ]; then
-            echo "::error::This workflow is disabled (WORKFLOW_ENABLED is set to false in push-release.yaml). Set it to true to re-enable."
-            exit 1
-          fi
+      - name: Checkout config.json
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/config.json
+          sparse-checkout-cone-mode: false
 
+      # Settings come from scripts/config.json ("current"); other tags (e.g. future) are skipped
+      - id: config
+        run: |
+          CONFIG=scripts/config.json
+          GAME_VERSION="$(jq -r '.current.game_version' $CONFIG)"
           TAG="${GITHUB_REF#refs/tags/}"
+          echo "game_version=$GAME_VERSION" >> "$GITHUB_OUTPUT"
+
           if [[ "$TAG" != v$GAME_VERSION/* ]]; then
-            echo "::error::Tag '$TAG' is not a v$GAME_VERSION release tag."
+            echo "matches=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag '$TAG' is not a v$GAME_VERSION release, skipping."
+            exit 0
+          fi
+          if [ "$(jq -r '.current.release_enabled' $CONFIG)" != "true" ]; then
+            echo "::error::Releases are disabled (current.release_enabled is false in scripts/config.json)."
             exit 1
           fi
+          echo "matches=true" >> "$GITHUB_OUTPUT"
 
   build_and_release:
     needs: gate
-    if: ${{ needs.gate.outputs.enabled == 'true' }}
+    if: ${{ needs.gate.outputs.matches == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      GAME_VERSION: ${{ needs.gate.outputs.game_version }}
 
     steps:
       - name: Show GitHub context (debug)
@@ -83,7 +92,7 @@ jobs:
         id: notes
         shell: bash
         run: |
-          cd main
+          cd main/scripts
 
           if [ -f release_notes.md ]; then
             sed -i 's/\r$//' release_notes.md
