@@ -103,20 +103,31 @@ jobs:
         shell: bash
         run: |
           cd main/scripts
+          NOTES=release_notes_future.md
 
-          if [ -f release_notes_future.md ]; then
-            sed -i 's/\r$//' release_notes_future.md
+          if [ -f "$NOTES" ]; then
+            sed -i 's/\r$//' "$NOTES"
           fi
+
+          UP_TO_DATE="$(grep -iE '^(- )?up to date with' "$NOTES" 2>/dev/null | head -n 1 | sed 's/^- //')"
 
           delim="RELEASE_NOTES_$(date +%s%N)"
 
           {
             echo "text<<$delim"
-            if [ -f release_notes_future.md ]; then
-              cat release_notes_future.md
+            if [ -f "$NOTES" ]; then
+              grep -viE '^(- )?up to date with' "$NOTES"
               echo ""
             else
               echo "- (no release notes provided)"
+            fi
+            echo "$delim"
+
+            echo "footer<<$delim"
+            if [ -n "$UP_TO_DATE" ]; then
+              echo "---"
+              echo "### $UP_TO_DATE"
+              echo "---"
             fi
             echo "$delim"
           } >> "$GITHUB_OUTPUT"
@@ -192,10 +203,11 @@ jobs:
           body: |
             ### Version Info
             - GTNH ${{ env.GAME_VERSION }}
-            - Pack version ${{ steps.vars.outputs.PACK_VERSION }} (Beta)
+            - Pack version ${{ steps.vars.outputs.PACK_VERSION }}
 
             ### Changes
             ${{ steps.notes.outputs.text }}
+            ${{ steps.notes.outputs.footer }}
           files: |
             ${{ steps.build.outputs.MAIN_ZIP }}
             ${{ steps.build.outputs.MODERNITY_ZIP }}
