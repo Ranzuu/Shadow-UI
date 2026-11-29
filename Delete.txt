@@ -1,0 +1,13 @@
+# Files from the current pack that should not exist in the future pack.
+# One path per line, written from the pack's top folder.
+
+# ae2wct
+assets/ae2wct/textures/gui/crafting_old.png
+assets/ae2wct/textures/gui/magnetfilter_old.png
+assets/ae2wct/textures/items/boosterBG.png
+assets/ae2wct/textures/items/boosterBG_old.png
+assets/ae2wct/textures/items/magnetBG.png
+
+# nei
+assets/nei/textures/slot.png
+assets/nei/textures/catalyst_tab.png
