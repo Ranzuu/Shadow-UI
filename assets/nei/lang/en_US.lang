@@ -27,5 +27,10 @@ color.resource.nei.buttonIconOverlayErrorHover=FF68353F
 color.resource.nei.buttonIconOverlayErrorActive=FF6A6A6A
 color.resource.nei.buttonIconOverlayErrorDisabled=FF494949
 
+color.resource.nei.buttonIconOptionNormal=FF8B8B8B
+color.resource.nei.buttonIconOptionHover=FFEFC62F
+color.resource.nei.buttonIconOptionActive=FF6A6A6A
+color.resource.nei.buttonIconOptionDisabled=FF494949
+
 # Strings
 nei.recipe.page=&#999999Page %s/%s
