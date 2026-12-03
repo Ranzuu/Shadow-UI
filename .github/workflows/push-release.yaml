@@ -99,14 +99,15 @@ jobs:
             sed -i 's/\r$//' "$NOTES"
           fi
 
-          UP_TO_DATE="$(grep -iE '^(- )?up to date with' "$NOTES" 2>/dev/null | head -n 1 | sed 's/^- //')"
+          # "|| true": grep reports an error when nothing matches, which would stop the step
+          UP_TO_DATE="$( { grep -iE '^(- )?up to date with' "$NOTES" 2>/dev/null || true; } | head -n 1 | sed 's/^- //')"
 
           delim="RELEASE_NOTES_$(date +%s%N)"
 
           {
             echo "text<<$delim"
             if [ -f "$NOTES" ]; then
-              grep -viE '^(- )?up to date with' "$NOTES"
+              grep -viE '^(- )?up to date with' "$NOTES" || true
               echo ""
             else
               echo "- (no release notes provided)"
