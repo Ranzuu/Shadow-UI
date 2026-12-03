@@ -199,7 +199,7 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ steps.vars.outputs.TAG }}
-          name: Shadow.UI.${{ steps.vars.outputs.PACK_VERSION }}
+          name: Shadow UI ${{ steps.vars.outputs.PACK_VERSION }}
           prerelease: true
           body: |
             ### Version Info
