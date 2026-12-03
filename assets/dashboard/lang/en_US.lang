@@ -1,0 +1,8 @@
+#lang-dashboard
+#colorUtils
+
+# ColorUtils
+## RBG
+color.resource.dashboard.buttonText=BFBFBF
+color.resource.dashboard.buttonTextHovered=EFC62F
+color.resource.dashboard.buttonTextDisabled=888888
