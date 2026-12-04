@@ -1,9 +1,9 @@
 #lang-betterp2p
 #sub-text
+item.advanced_memory_card.name.gui=&#BFBFBF&uAdvanced Memory Card
+item.advanced_memory_card.selected=&#BFBFBF&uFrequency:&#999999
 
-item.advanced_memory_card.selected=Frequency:&#999999
-
-gui.advanced_memory_card.name=Name: &#999999%s
-gui.advanced_memory_card.extra.channel=Channels used: &#999999%s
-gui.advanced_memory_card.p2p_status.type=Type: &#999999%s -§r %s
+gui.advanced_memory_card.name=&#BFBFBF&uName: &#999999%s
+gui.advanced_memory_card.extra.channel=&#BFBFBF&uChannels used: &#999999%s
+gui.advanced_memory_card.p2p_status.type=&#BFBFBF&uType: &#999999%s -&#BFBFBF %s
 

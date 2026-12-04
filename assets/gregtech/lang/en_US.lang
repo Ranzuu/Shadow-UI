@@ -25,6 +25,9 @@ GT5U.gui.text.structure_error.al_missing_output_bus=&#C62140Missing Output Bus o
 ## BaseTileEntity
 GT5U.gui.button.forbidden=&#C62140Cannot change mode for this machine
 
+## BECCreationFrontend
+GT5U.gui.text.entanglement-duration=Entanglement Duration: &#999999%s ticks
+GT5U.gui.text.bec-quota-required=Quota Required: &#999999%s
 
 ## BioVat
 GT5U.gui.text.structure_error.too_many_radiation_hatch=&#C62140Too many radiation hatch
@@ -118,6 +121,14 @@ GT5U.gui.text.recipe_result.no_milling_ball=&#C62140No milling ball found
 GT5U.gui.text.structure_error.lsc_cap=&#C62140Too many empty capacitors
 
 ## LargeBoilerGui
+GT5U.nei.large_boiler.bronze_boiler=Bronze Boiler: &#999999%s
+GT5U.nei.large_boiler.steel_boiler=Steel Boiler: &#999999%s
+GT5U.nei.large_boiler.steel_boiler.ban=Steel Boiler: &#999999Not allowed
+GT5U.nei.large_boiler.titanium_boiler=Titanium Boiler: &#999999%s
+GT5U.nei.large_boiler.titanium_boiler.ban=Titanium Boiler: &#999999Not allowed
+GT5U.nei.large_boiler.tungstensteel_boiler=Tungstenst. Boiler: &#999999%s
+GT5U.nei.large_boiler.tungstensteel_boiler.ban=Tungstenst. Boiler: &#999999Not allowed
+
 GT5U.machines.large_boiler.gui.solid_burn=Solid fuel burns for: &#EFC62F%ss/%ss
 GT5U.machines.large_boiler.gui.fluid_burn=Fluid fuel burns for: &#EFC62F%ss/%ss
 
@@ -226,6 +237,9 @@ GT5U.nei.display.average=Average: &#999999%s EU/t %s
 GT5U.gui.text.tier_name_with_parentheses=&#999999(§r%s&#999999)
 
 ## PCBFactory
+GT5U.nei.pcb_factory.tier=PCB Factory Tier: &#999999%s
+GT5U.nei.pcb_factory.upgrade_required=Upgrade Required: &#999999%s
+
 GT5U.gui.text.recipe_result.bio_upgrade_missing=&#C62140Recipe needs Bio Upgrade to start
 GT5U.gui.text.recipe_result.nanites_missing=&#C621407Missing nanites
 
@@ -236,6 +250,9 @@ GT5U.gui.text.structure_error.energy_hatch_tier_mismatch=&#C62140Energy hatches 
 GT5U.gui.text.structure_error.wrong_block=Invalid block at &#999999(%s, %s, %s)
 GT5U.gui.text.structure_error.wrong_block_expected=Expected at &#999999(%s, %s, %s)§r:
 GT5U.gui.text.structure_error.wrong_block_expected_single=Expects &#EFC62F%s§r at &#999999(%s, %s, %s)
+
+## PurificationPlantBaseChanceKey
+GT5U.nei.purified_water.base_chance=Base success chance: &#999999%s%%
 
 ## PurificationUnitPhAdjustment
 GT5U.gui.text.shutdown_reason.critical_ph_value=&#C62140pH exceeded critical value.
@@ -259,7 +276,9 @@ gt.nei.lftr.total=Total: &#999999%s EU
 
 GT5U.nei.fuel=Fuel Density: &#999999%s EU/%s
 GT5U.nei.fuel_per_item=Fuel Value: &#999999%s EU/item
+GT5U.nei.stages=Stages: &#999999%s
 
+gt.nei.ap.tier=Algae Pond Tier: &#999999%s
 ## ResultInsufficientHeat
 GT5U.gui.text.recipe_result.insufficient_heat=&#C62140Recipe needs more heat to start. Required: &#EFC62F%s K &#C62140(&#EFC62F%s&#C62140)
 
