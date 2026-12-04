@@ -1,7 +1,6 @@
 #lang-gtnhintergalactic
 #error
 
-
 # PlanetaryGasSiphon
 GT5U.gui.text.recipe_result.no_space_station=&#C62140Not on a space station
 GT5U.gui.text.recipe_result.invalid_depth=&#C62140Invalid depth

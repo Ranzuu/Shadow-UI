@@ -3,3 +3,12 @@
 
 # NEI
 value.disstank=Ratio: &#999999%s:1
+
+beamline.nei.energy_range=Energy: &#999999%s-%s eV
+beamline.nei.focus=Focus: &#999999%s
+beamline.nei.minimum_focus=Focus: &#999999>=%s
+beamline.nei.amount=Amount: &#999999%s
+beamline.nei.rate=Rate: &#999999%s
+beamline.nei.material_energy=Max Material Energy: &#999999%s keV
+beamline.nei.particle_energy=Max Particle Energy: &#999999%s keV
+beamline.nei.energy_ratio=Energy Ratio: &#999999%s
