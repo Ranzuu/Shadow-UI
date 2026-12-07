@@ -1,4 +1,4 @@
-Applied Energistics 2
-- Add CPU textures / update ColorUtils
+PlanNH
+- Added icon color
 
-Up to date with Daily 868 (03.13.26)
+Up to date with Daily 876 (07.12.26)
