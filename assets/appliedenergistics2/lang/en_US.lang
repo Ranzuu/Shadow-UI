@@ -23,6 +23,9 @@ color.resource.ae2.craftConfirmPercent50=7AC25F
 color.resource.ae2.craftConfirmPercent75=C46632
 color.resource.ae2.craftConfirmPercent100=B13E53
 
+color.resource.ae2.craftingStatusCPUPriorityRaised=2A63C1
+color.resource.ae2.craftingStatusCPUPriorityLowered=C46632
+
 ### Crafting CPU list: text
 color.resource.ae2.craftingStatusCPUName=BFBFBF
 color.resource.ae2.craftingStatusCPUStorage=BFBFBF
