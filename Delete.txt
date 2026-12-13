@@ -8,6 +8,3 @@ assets/ae2wct/textures/items/boosterBG.png
 assets/ae2wct/textures/items/boosterBG_old.png
 assets/ae2wct/textures/items/magnetBG.png
 
-# nei
-assets/nei/textures/slot.png
-assets/nei/textures/catalyst_tab.png
