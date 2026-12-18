@@ -1,4 +1,4 @@
-PlanNH
-- Added icon color
+AspectRecipeIndex
+- Added NEI handler arrow icons
 
-Up to date with Daily 876 (07.12.26)
+Up to date with Daily 897 (18.12.26)
