@@ -10,5 +10,9 @@
   "tectech:standard": "gregtech:tectech",
   "inntergalactic:standard": "gregtech:inntergalactic",
   "exofoundry": "gregtech:exofoundry",
-  "nanochip": "gregtech:nanochip"
+  "nanochip": "gregtech:nanochip",
+  "gregtech:filing_cabinet": "gregtech:filing_cabinet",
+  "screens": {
+    "utilitiesinexcess:filing_cabinet": "gregtech:filing_cabinet"
+  }
 }
